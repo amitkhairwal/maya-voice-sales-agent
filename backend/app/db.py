@@ -2,6 +2,7 @@
 import json
 import logging
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import asyncpg
 
@@ -19,10 +20,21 @@ async def _init_conn(conn: asyncpg.Connection) -> None:
         pass
 
 
+def _clean_url(url: str) -> str:
+    """Hosted Postgres links (Neon, Render) can carry options asyncpg does not know, like
+    channel_binding, and may start with postgres://. Keep sslmode, drop the rest."""
+    parts = urlsplit(url.replace("postgres://", "postgresql://", 1))
+    query = [(k, v) for k, v in parse_qsl(parts.query) if k != "channel_binding"]
+    return urlunsplit(parts._replace(query=urlencode(query)))
+
+
 async def create_pool(url: str) -> asyncpg.Pool:
+    url = _clean_url(url)
     conn = await asyncpg.connect(url)
     try:
         await conn.execute(SCHEMA)
     finally:
         await conn.close()
-    return await asyncpg.create_pool(url, min_size=1, max_size=10, init=_init_conn)
+    # Neon's "-pooler" hosts sit behind PgBouncer, which breaks asyncpg's prepared-statement cache.
+    extra = {"statement_cache_size": 0} if "-pooler." in url else {}
+    return await asyncpg.create_pool(url, min_size=1, max_size=10, init=_init_conn, **extra)

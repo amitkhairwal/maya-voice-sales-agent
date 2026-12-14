@@ -152,9 +152,8 @@ async def seed_history(conn) -> None:
     )
 
 
-async def main() -> None:
-    with_history = "--no-history" not in sys.argv
-    pool = await create_pool(settings.database_url)
+async def seed_all(pool, with_history: bool = True) -> str:
+    """Wipe and refill every table. Used by this script and by the server on first start."""
     async with pool.acquire() as conn:
         await conn.execute("TRUNCATE searches, knowledge_gaps, handoffs, leads, calls, flats, projects RESTART IDENTITY CASCADE")
         all_flats = []
@@ -179,9 +178,16 @@ async def main() -> None:
         if with_history:
             await seed_history(conn)
         available = await conn.fetchval("SELECT count(*) FROM flats WHERE status = 'available'")
-    await pool.close()
-    print(f"Seeded {len(PROJECTS)} projects, {len(all_flats)} flats ({available} available)"
-          + (", plus demo calls, leads, queue and gaps." if with_history else "."))
+    return (f"Seeded {len(PROJECTS)} projects, {len(all_flats)} flats ({available} available)"
+            + (", plus demo calls, leads, queue and gaps." if with_history else "."))
+
+
+async def main() -> None:
+    pool = await create_pool(settings.database_url)
+    try:
+        print(await seed_all(pool, with_history="--no-history" not in sys.argv))
+    finally:
+        await pool.close()
 
 
 if __name__ == "__main__":

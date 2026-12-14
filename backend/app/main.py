@@ -32,6 +32,11 @@ async def lifespan(app: FastAPI):
     app.state.ctx = AppContext(pool=pool, http=http, groq=groq, settings=settings)
     # Load the embedding model now, so the first caller does not wait for it.
     await asyncio.to_thread(embed_sync, ["warm up"])
+    # A fresh hosted database (Render + Neon) starts empty: fill it once with the demo data.
+    if not await pool.fetchval("SELECT count(*) FROM projects"):
+        from seed import seed_all
+        log.info("Database is empty, seeding demo data...")
+        log.info(await seed_all(pool))
     for key, value in (("DEEPGRAM_API_KEY", settings.deepgram_api_key), ("GROQ_API_KEY", settings.groq_api_key)):
         if not value:
             log.warning("%s is not set: voice calls will not work until you add it to .env", key)
