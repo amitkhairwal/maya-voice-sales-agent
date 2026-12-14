@@ -2,6 +2,15 @@
 
 Maya picks up calls for Nestora Homes, a made-up builder with projects in Gurgaon and Delhi. You can ask her things like "do you have a 3 BHK in Gurgaon with a gym under 2 crore?" and she searches the flats table and answers out loud. She only talks about flats that actually came back from the database. If she can't help, she passes the caller to the sales team, or notes the question down so someone can answer it later.
 
+**Live demo:** https://maya-voice-sales-agent.onrender.com
+
+- Sales dashboard: [/](https://maya-voice-sales-agent.onrender.com/)
+- Talk to Maya from the dashboard: [/live](https://maya-voice-sales-agent.onrender.com/live)
+- Customer call page (works on phones): [/call](https://maya-voice-sales-agent.onrender.com/call)
+- Try it by typing instead of talking: [/testing](https://maya-voice-sales-agent.onrender.com/testing)
+
+It runs on Render's free plan, so if nobody has used it for a while the first load can take about a minute while it wakes up.
+
 All the projects, flats, people and calls in here are fake demo data.
 
 ## What you need
