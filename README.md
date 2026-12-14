@@ -92,19 +92,3 @@ frontend/src/
                   Live call, Call testing, Settings, and the customer /call page
   hooks/useCall.ts  mic, WebSocket and the audio playback queue
 ```
-
-## Why I built it this way
-
-**Why AI at all?** People on a call don't fill in a form. They say something like "around Gurgaon, three bedrooms, needs a gym, up to two crore". The LLM turns that into filters, keeps the conversation going, and decides when to save a lead or hand over to a person.
-
-**Why pgvector?** Buyers describe what they want loosely ("quiet, close to the metro, good for kids"), and keyword search misses a lot of that. Embeddings match on meaning. I kept the vectors inside Postgres, so one query does the filtering and the ranking and there's no second database to keep in sync.
-
-**Why not only vector search?** Because it's not safe for facts. A 4 BHK at 3 crore can look "similar" to "3 BHK under 2 crore". So hard facts go through SQL filters and the vectors only decide the order of what's left.
-
-**Stopping made-up answers.** Prices and availability can only come from a search result in the same call. Zero results means Maya says so. Anything outside the data (loans, maintenance charges, legal stuff) gets logged as a knowledge gap instead of a guess, and once the team answers it on the dashboard, Maya uses that answer on every new call.
-
-**Speed.** This took the most tuning. Speech to text streams while the caller talks, the reply streams, and the voice works one sentence at a time (the first clause even goes early). While the search runs, Maya says a short "let me check" that was recorded in advance, so there's no silence. The biggest delay turned out to be Groq's free tier limit of about 8,000 tokens per minute per model. I cut the prompt down, moved the project list into a tool, and the client now reads Groq's rate limit headers and switches to whichever model still has room.
-
-**Hardest part.** Turn taking. Knowing when someone has finished speaking, letting them interrupt without Maya reacting to her own voice, and making sure a cancelled turn never leaves the chat history half broken (for example a tool call with no result after it).
-
-**Next steps.** A real phone line (Twilio or Exotel can feed the same WebSocket), WhatsApp follow ups, Hindi support, booking site visits into a calendar, and a login for the dashboard.
