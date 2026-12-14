@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+
+  --color-cream: #f6f4ee;
+  --color-paper: #ffffff;
+  --color-ink: #1d1d1b;
+  --color-muted: #77746b;
+  --color-line: #e8e4d9;
+  --color-sand: #f1ecd8;
+  --color-sand-ink: #6d5f22;
+  --color-olive: #877826;
+  --color-olive-dark: #6f621d;
+  --color-side: #16171b;
+  --color-side-2: #1f2025;
+  --color-side-ink: #a6a7ad;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(135 120 38 / 0.45); }
+  100% { box-shadow: 0 0 0 14px rgb(135 120 38 / 0); }
+}
+.pulse-ring { animation: pulse-ring 1.4s ease-out infinite; }
+
+@keyframes bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.voice-bar { animation: bar 0.9s ease-in-out infinite; transform-origin: bottom; }
